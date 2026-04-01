@@ -1,72 +1,81 @@
-import * as chartJs from "chart.js";
+import * as chartJs from 'chart.js';
 
 let chart;
 
 export const formatDateLabel = (timestamp) => {
-  const date = new Date(timestamp);
-  const month = date.getMonth();
-  const day = date.getDate();
+	const date = new Date(timestamp);
+	const month = date.getMonth();
+	const day = date.getDate();
 
-  const formatPart = (value) => {
-    return value < 10 ? `0${value}` : `${value}`;
-  };
+	const formatPart = (value) => {
+		return value < 10 ? `0${value}` : `${value}`;
+	};
 
-  return `${formatPart(day)}/${formatPart(month + 1)}`;
+	return `${formatPart(day)}/${formatPart(month + 1)}`;
 };
 
-export const renderChart = (containerId, readings) => {
-  chartJs.Chart.defaults.font.size = "10px";
+export const formatHourLabel = (timestamp) => {
+	const date = new Date(timestamp);
+	const hour = date.getHours();
 
-  chartJs.Chart.register.apply(
-    null,
-    Object.values(chartJs).filter((chartClass) => chartClass.id)
-  );
+	return `${hour < 10 ? `0${hour}` : `${hour}`}`;
+};
 
-  const labels = readings.map(({ time }) => formatDateLabel(time));
-  const values = readings.map(({ value }) => value);
+export const renderChart = (containerId, readings, isHourly = false) => {
+	chartJs.Chart.defaults.font.size = '10px';
 
-  const data = {
-    labels: labels,
-    datasets: [
-      {
-        label: "kWh usage",
-        data: values,
-        fill: true,
-        borderColor: "rgb(75, 192, 192)",
-        tension: 0.1,
-        borderWidth: 0.2,
-        backgroundColor: "#5A8EDA",
-        borderRadius: 10,
-      },
-    ],
-  };
+	chartJs.Chart.register.apply(
+		null,
+		Object.values(chartJs).filter((chartClass) => chartClass.id),
+	);
 
-  if (chart) {
-    chart.destroy();
-  }
+	const labels = readings.map(({ time }) =>
+		isHourly ? formatHourLabel(time) : formatDateLabel(time),
+	);
+	const values = readings.map(({ value }) => value);
 
-  chart = new chartJs.Chart(containerId, {
-    type: "bar",
-    data: data,
-    options: {
-      scales: {
-        y: {
-          grid: {
-            display: false,
-          },
-        },
-        x: {
-          grid: {
-            display: false,
-          },
-        },
-      },
-      plugins: {
-        legend: {
-          display: false,
-        },
-      },
-      maintainAspectRatio: false,
-    },
-  });
+	const data = {
+		labels: labels,
+		datasets: [
+			{
+				label: 'kWh usage',
+				data: values,
+				fill: true,
+				borderColor: 'rgb(75, 192, 192)',
+				tension: 0.1,
+				borderWidth: 0.2,
+				backgroundColor: '#5A8EDA',
+				borderRadius: 10,
+			},
+		],
+	};
+
+	if (chart) {
+		chart.destroy();
+	}
+
+	chart = new chartJs.Chart(containerId, {
+		type: 'bar',
+		data: data,
+		options: {
+			scales: {
+				y: {
+					grid: {
+						display: false,
+					},
+				},
+				x: {
+					grid: {
+						display: false,
+					},
+				},
+			},
+			plugins: {
+				legend: {
+					display: false,
+				},
+			},
+			maintainAspectRatio: false,
+		},
+	});
 };
